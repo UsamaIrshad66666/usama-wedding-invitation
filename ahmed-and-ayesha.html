@@ -6360,10 +6360,17 @@
         let newStageHtml = "";
         if (curEv === "mehndi" && typeof buildMehndiStage === "function") newStageHtml = buildMehndiStage();
         else if (curEv === "baraat" && typeof buildBaraatStage === "function") newStageHtml = buildBaraatStage();
-        else if (curEv === "walima" && typeof buildWalimaStage === "function") newStageHtml = buildWalimaStage();
+        else if (typeof buildWalimaStage === "function") newStageHtml = buildWalimaStage();
         if (newStageHtml) {
           stageEl.outerHTML = newStageHtml;
         }
+      }
+
+      // Also update royal monogram heart badge metallic foil to match the new theme
+      if (typeof getHeartBadgeSvg === "function") {
+        document.querySelectorAll(".monogram-badge").forEach(badge => {
+          badge.innerHTML = getHeartBadgeSvg(38);
+        });
       }
 
       // Update URL ?theme= parameter in-place without reloading or losing current history state

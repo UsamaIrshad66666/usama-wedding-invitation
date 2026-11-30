@@ -4278,8 +4278,9 @@
       }
       if (previewModalOpenTabBtn) previewModalOpenTabBtn.href = demoUrl;
       if (previewModalSelectBtn) {
+        const MUGHAL_SHORT_LABELS = { emerald: "Emerald", ruby: "Ruby", sapphire: "Sapphire", plum: "Plum", obsidian: "Obsidian", marble: "Marble", lilac: "Lilac" };
         const shortBtnName = isMughal
-          ? `Royal Mughal (${(MUGHAL_PALETTES[resolvedKey]?.shortEn || "Emerald").split(" ")[0]})`
+          ? `Royal Mughal (${MUGHAL_SHORT_LABELS[resolvedKey] || "Emerald"})`
           : (THEME_DISPLAY_NAMES[resolvedKey] || "This Theme").replace(/^[^\w]+/, "");
         previewModalSelectBtn.textContent = `Select ${shortBtnName} →`;
       }
