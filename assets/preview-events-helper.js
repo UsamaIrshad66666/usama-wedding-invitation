@@ -156,13 +156,17 @@
       }
     };
 
+    var customNamesArr = customName ? customName.split(",").map(function (s) { return s.trim(); }).filter(Boolean) : [];
+    var customNameIdx = 0;
+
     var eventsList = types.map(function (t) {
       var norm = t === "baraat" ? "barat" : (t === "nikah" ? "nikkah" : t);
       var base;
       if (CATALOG[norm]) {
         base = Object.assign({}, CATALOG[norm]);
       } else {
-        var label = customName || (t === "custom" ? "Special Celebration" : t.charAt(0).toUpperCase() + t.slice(1));
+        var nextCustom = customNamesArr[customNameIdx++] || customName;
+        var label = nextCustom || (t === "custom" ? "Special Celebration" : t.charAt(0).toUpperCase() + t.slice(1));
         var CUSTOM_URDU_MAP = {
           "dholki": "تقریبِ ڈھولکی",
           "mayun": "تقریبِ مایوں",

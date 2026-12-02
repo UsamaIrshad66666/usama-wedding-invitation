@@ -651,42 +651,91 @@
       outline: none;
       border-color: var(--clay-deep);
     }
-    .step2-custom-remove-btn {
+    .step2-custom-add-btn {
       height: 40px;
-      padding: 0 12px;
+      padding: 0 14px;
       border-radius: 8px;
-      border: 1px solid rgba(176, 65, 46, 0.35);
-      background: transparent;
-      color: var(--clay-deep);
+      border: 1px solid #1b4636;
+      background: #1b4636;
+      color: #ffffff;
       font-family: var(--sans);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.18s ease;
+    }
+    .step2-custom-add-btn:hover {
+      background: #143629;
     }
     .step2-custom-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
       margin-top: 10px;
     }
     .custom-event-chip {
-      padding: 5px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(35, 31, 32, 0.18);
+      border: 1px solid rgba(35, 31, 32, 0.2);
       background: var(--blush);
       color: var(--charcoal);
       font-family: var(--sans);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.18s ease;
     }
-    .custom-event-chip:hover,
+    .custom-event-chip:hover {
+      border-color: #1b4636;
+      background: #eaf2ee;
+      color: #1b4636;
+    }
     .custom-event-chip.active {
-      background: var(--forest);
-      color: #fff;
-      border-color: var(--forest);
+      background: #1b4636;
+      color: #ffffff;
+      border-color: #1b4636;
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(27, 70, 54, 0.22);
+    }
+    .custom-event-chip.active:hover {
+      background: #143629;
+      color: #ffffff;
+    }
+    .step2-custom-proceed-wrap {
+      display: none;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(35, 31, 32, 0.1);
+    }
+    .step2-custom-proceed-wrap.visible {
+      display: block;
+    }
+    .step2-custom-proceed-btn {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 8px;
+      background: var(--clay-deep);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(176, 65, 46, 0.24);
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .step2-custom-proceed-btn:hover {
+      background: #983222;
     }
     .quick-evt-pill {
       display: inline-flex;
@@ -1750,11 +1799,11 @@
           </div>
           <div class="step2-custom-event-wrap" id="step2CustomEventWrap">
             <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; font-weight:600; color:var(--clay-deep);">
-              What is your custom event? (Helps us match the best themes)
+              Select or add custom events (Tap to select / unselect)
             </div>
             <div class="step2-custom-event-row">
-              <input type="text" class="step2-custom-event-input" id="step2CustomEventName" placeholder="e.g. Dholki, Mayun, Qawwali Night, Dua-e-Khair, Bridal Shower...">
-              <button type="button" class="step2-custom-remove-btn" id="step2CustomRemoveBtn">Remove</button>
+              <input type="text" class="step2-custom-event-input" id="step2CustomEventName" placeholder="Type custom event (e.g. Shalima, Aqiqah)...">
+              <button type="button" class="step2-custom-add-btn" id="step2CustomAddBtn">+ Add</button>
             </div>
             <div class="step2-custom-chips" id="step2CustomChips">
               <button type="button" class="custom-event-chip" data-custom-preset="Dholki">Dholki</button>
@@ -1764,6 +1813,12 @@
               <button type="button" class="custom-event-chip" data-custom-preset="Baat Pakki">Baat Pakki</button>
               <button type="button" class="custom-event-chip" data-custom-preset="Bridal Shower">Bridal Shower</button>
               <button type="button" class="custom-event-chip" data-custom-preset="Shendi">Shendi</button>
+            </div>
+            <div class="step2-custom-chips" id="step2CustomAddedTags" style="display:none; margin-top:8px;"></div>
+            <div class="step2-custom-proceed-wrap" id="step2CustomProceedWrap">
+              <button type="button" class="step2-custom-proceed-btn" id="step2CustomProceedBtn">
+                <span>Proceed to Tailored Themes →</span>
+              </button>
             </div>
           </div>
         </div>
@@ -3707,7 +3762,7 @@
       const activeTypes = typeof getActiveEventTypesList === "function" ? getActiveEventTypesList() : [];
       const customNames = typeof getCustomEventNamesList === "function" ? getCustomEventNamesList() : [];
       const evtQs = activeTypes.length ? `&events=${encodeURIComponent(activeTypes.join(","))}` : "";
-      const customQs = (activeTypes.includes("custom") && customNames[0]) ? `&customEvent=${encodeURIComponent(customNames[0])}` : "";
+      const customQs = (activeTypes.includes("custom") && customNames.length) ? `&customEvent=${encodeURIComponent(customNames.join(","))}` : "";
       const tail = `side=${s}${evtQs}${customQs}&explore=1`;
       if (themeKey === "gulistan") return `/gulistan?${tail}`;
       if (themeKey === "maroon") return `/maroon-romance?${tail}`;
@@ -3719,19 +3774,33 @@
       return `/Ahmed-and-Ayesha-wedding-invitation?theme=${mColor}&${tail}`;
     }
 
-    // Helper: Read any custom event names entered in Step 2 or Step 4
+    // Track multi-selected custom event names in Step 2
+    var selectedCustomEventNames = [];
+
+    // Helper: Read all selected custom event names in Step 2 or Step 4
     function getCustomEventNamesList() {
       const names = [];
+      const seen = new Set();
+      const pushUnique = (v) => {
+        const clean = (v || "").trim();
+        if (!clean) return;
+        const low = clean.toLowerCase();
+        if (!seen.has(low)) {
+          seen.add(low);
+          names.push(clean);
+        }
+      };
+      selectedCustomEventNames.forEach(pushUnique);
       const step2Input = document.getElementById("step2CustomEventName");
-      const step2Val = step2Input ? step2Input.value.trim() : "";
-      if (typeof eventsContainer !== "undefined" && eventsContainer) {
-        eventsContainer.querySelectorAll('.event-section[data-event-type="custom"]').forEach((card, idx) => {
+      if (step2Input && step2Input.value.trim()) {
+        pushUnique(step2Input.value.trim());
+      }
+      if (!names.length && typeof eventsContainer !== "undefined" && eventsContainer) {
+        eventsContainer.querySelectorAll('.event-section[data-event-type="custom"]').forEach((card) => {
           const inp = card.querySelector(".evt-custom-name");
-          const val = (inp && inp.value.trim()) ? inp.value.trim() : (idx === 0 ? step2Val : "");
-          if (val) names.push(val);
+          if (inp && inp.value.trim()) pushUnique(inp.value.trim());
         });
       }
-      if (!names.length && step2Val) names.push(step2Val);
       return names;
     }
 
@@ -4030,9 +4099,11 @@
         if (hasN) chips.push({ text: "Nikkah Only (/nikkah)" });
         if (hasE) chips.push({ text: "Engagement Only (/engagement)" });
         if (hasC) {
-          const cLabel = customNames[0] || "Custom Event";
-          const cSlug = cLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "event";
-          chips.push({ text: `${cLabel} Only (/${cSlug})` });
+          const cList = customNames.length ? customNames : ["Custom Event"];
+          cList.forEach(cLabel => {
+            const cSlug = cLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "event";
+            chips.push({ text: `${cLabel} Only (/${cSlug})` });
+          });
         }
 
         if (!chips.length) {
@@ -4182,23 +4253,25 @@
         if (!type) return;
 
         if (type === "custom") {
-          const existingCustom = eventsContainer.querySelector('.event-section[data-event-type="custom"]');
-          if (existingCustom) {
-            existingCustom.remove();
+          const existingCustoms = eventsContainer.querySelectorAll('.event-section[data-event-type="custom"]');
+          if (existingCustoms.length > 0) {
+            existingCustoms.forEach(c => c.remove());
+            selectedCustomEventNames = [];
             const cInp = document.getElementById("step2CustomEventName");
             if (cInp) cInp.value = "";
-            document.querySelectorAll("#step2CustomChips .custom-event-chip").forEach(c => c.classList.remove("active"));
+            renderStep2CustomSelectionUI();
             updateEventNumbers();
             syncPresetHighlight();
             updateQuickEventTogglesAndLinksPreview();
-            showToast("Removed Custom Event from invitation.");
+            showToast("Removed Custom Event(s) from invitation.");
           } else {
             createEventCard("custom");
+            renderStep2CustomSelectionUI();
             syncPresetHighlight();
             updateQuickEventTogglesAndLinksPreview();
             const cInp = document.getElementById("step2CustomEventName");
             if (cInp) setTimeout(() => cInp.focus(), 60);
-            showToast("+ Added Custom Event! Name it below so we match the best themes.");
+            showToast("+ Select or type your custom event(s) below!");
           }
           return;
         }
@@ -4219,43 +4292,129 @@
       });
     });
 
-    // Sync Step 2 Custom Event Name input & quick chips with Step 4 and Step 3 Theme Matching
+    // Multi-Select Step 2 Custom Events + Inline Proceed Button
     const step2CustomInput = document.getElementById("step2CustomEventName");
-    const step2CustomRemoveBtn = document.getElementById("step2CustomRemoveBtn");
-    function syncStep2CustomNameToStep4(val) {
-      const firstCustomCard = eventsContainer.querySelector('.event-section[data-event-type="custom"]');
-      if (firstCustomCard) {
-        const step4NameInp = firstCustomCard.querySelector(".evt-custom-name");
-        if (step4NameInp && step4NameInp.value !== val) {
-          step4NameInp.value = val;
+    const step2CustomAddBtn = document.getElementById("step2CustomAddBtn");
+    const step2CustomAddedTags = document.getElementById("step2CustomAddedTags");
+    const step2CustomProceedWrap = document.getElementById("step2CustomProceedWrap");
+    const step2CustomProceedBtn = document.getElementById("step2CustomProceedBtn");
+
+    function renderStep2CustomSelectionUI() {
+      const presetMap = new Set();
+      document.querySelectorAll("#step2CustomChips .custom-event-chip").forEach(ch => {
+        const label = ch.getAttribute("data-custom-preset") || "";
+        presetMap.add(label.toLowerCase());
+        const isSel = selectedCustomEventNames.some(n => n.toLowerCase() === label.toLowerCase());
+        ch.classList.toggle("active", isSel);
+        ch.textContent = isSel ? `✓ ${label}` : label;
+      });
+
+      // Render removable chips for any user-typed custom events not in the 7 preset chips
+      const extraTyped = selectedCustomEventNames.filter(n => !presetMap.has(n.toLowerCase()));
+      if (step2CustomAddedTags) {
+        if (extraTyped.length) {
+          step2CustomAddedTags.style.display = "flex";
+          step2CustomAddedTags.innerHTML = extraTyped.map(name =>
+            `<button type="button" class="custom-event-chip active" data-remove-typed-custom="${name.replace(/"/g, "&quot;")}">✓ ${name} &times;</button>`
+          ).join("");
+          step2CustomAddedTags.querySelectorAll("[data-remove-typed-custom]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const target = btn.getAttribute("data-remove-typed-custom") || "";
+              selectedCustomEventNames = selectedCustomEventNames.filter(n => n.toLowerCase() !== target.toLowerCase());
+              syncCustomEventsToStep4();
+            });
+          });
+        } else {
+          step2CustomAddedTags.style.display = "none";
+          step2CustomAddedTags.innerHTML = "";
         }
       }
-      document.querySelectorAll("#step2CustomChips .custom-event-chip").forEach(ch => {
-        ch.classList.toggle("active", ch.getAttribute("data-custom-preset")?.toLowerCase() === val.trim().toLowerCase());
+
+      // Show Proceed button right below custom events whenever >= 1 custom event is selected or typed
+      const pendingTyped = step2CustomInput ? step2CustomInput.value.trim() : "";
+      const activeCustomList = getCustomEventNamesList();
+      if (step2CustomProceedWrap) {
+        step2CustomProceedWrap.classList.toggle("visible", activeCustomList.length > 0 || pendingTyped.length > 0);
+      }
+      if (step2CustomProceedBtn) {
+        const countLabel = activeCustomList.length === 1
+          ? `Proceed with ${activeCustomList[0]} →`
+          : (activeCustomList.length > 1 ? `Proceed (${activeCustomList.length} Custom Events) →` : "Proceed to Tailored Themes →");
+        step2CustomProceedBtn.textContent = countLabel;
+      }
+    }
+
+    function syncCustomEventsToStep4() {
+      const pendingTyped = step2CustomInput ? step2CustomInput.value.trim() : "";
+      const desiredNames = [...selectedCustomEventNames];
+      if (pendingTyped && !desiredNames.some(n => n.toLowerCase() === pendingTyped.toLowerCase())) {
+        desiredNames.push(pendingTyped);
+      }
+      // Keep at least 1 custom card while the custom box is open so the toggle stays active
+      const targetCount = Math.max(1, desiredNames.length);
+      let existingCards = Array.from(eventsContainer.querySelectorAll('.event-section[data-event-type="custom"]'));
+      while (existingCards.length < targetCount) {
+        createEventCard("custom");
+        existingCards = Array.from(eventsContainer.querySelectorAll('.event-section[data-event-type="custom"]'));
+      }
+      while (existingCards.length > targetCount) {
+        existingCards.pop().remove();
+      }
+      existingCards.forEach((card, idx) => {
+        const inp = card.querySelector(".evt-custom-name");
+        if (inp) inp.value = desiredNames[idx] || "";
       });
+      updateEventNumbers();
+      renderStep2CustomSelectionUI();
       updateQuickEventTogglesAndLinksPreview();
     }
+
+    function addTypedCustomEventFromInput() {
+      if (!step2CustomInput) return;
+      const val = step2CustomInput.value.trim();
+      if (!val) return;
+      if (!selectedCustomEventNames.some(n => n.toLowerCase() === val.toLowerCase())) {
+        selectedCustomEventNames.push(val);
+      }
+      step2CustomInput.value = "";
+      syncCustomEventsToStep4();
+      showToast(`+ Added "${val}"! Select more or tap Proceed.`);
+    }
+
     if (step2CustomInput) {
       step2CustomInput.addEventListener("input", () => {
-        syncStep2CustomNameToStep4(step2CustomInput.value);
+        syncCustomEventsToStep4();
       });
+      step2CustomInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addTypedCustomEventFromInput();
+        }
+      });
+    }
+    if (step2CustomAddBtn) {
+      step2CustomAddBtn.addEventListener("click", addTypedCustomEventFromInput);
     }
     document.querySelectorAll("#step2CustomChips .custom-event-chip").forEach(chip => {
       chip.addEventListener("click", () => {
         const presetName = chip.getAttribute("data-custom-preset") || "";
-        if (step2CustomInput) step2CustomInput.value = presetName;
-        syncStep2CustomNameToStep4(presetName);
+        const idx = selectedCustomEventNames.findIndex(n => n.toLowerCase() === presetName.toLowerCase());
+        if (idx >= 0) {
+          selectedCustomEventNames.splice(idx, 1);
+        } else {
+          selectedCustomEventNames.push(presetName);
+        }
+        syncCustomEventsToStep4();
       });
     });
-    if (step2CustomRemoveBtn) {
-      step2CustomRemoveBtn.addEventListener("click", () => {
-        eventsContainer.querySelectorAll('.event-section[data-event-type="custom"]').forEach(c => c.remove());
-        if (step2CustomInput) step2CustomInput.value = "";
-        document.querySelectorAll("#step2CustomChips .custom-event-chip").forEach(c => c.classList.remove("active"));
-        updateEventNumbers();
-        syncPresetHighlight();
-        updateQuickEventTogglesAndLinksPreview();
-        showToast("Removed Custom Event from invitation.");
+    if (step2CustomProceedBtn) {
+      step2CustomProceedBtn.addEventListener("click", () => {
+        if (step2CustomInput && step2CustomInput.value.trim()) {
+          addTypedCustomEventFromInput();
+        }
+        if (typeof scrollToConciergeStep === "function") {
+          scrollToConciergeStep("stepStage3");
+        }
       });
     }
 
